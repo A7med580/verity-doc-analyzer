@@ -1,0 +1,496 @@
+{
+ "file": {
+  "name": "invoice-bad.pdf",
+  "size": 2184,
+  "type": "application/pdf"
+ },
+ "steps": [
+  {
+   "step": "router",
+   "ms": 810,
+   "value": {
+    "doc_type": "invoice",
+    "confidence": 1,
+    "language": "en",
+    "pages_estimate": 1,
+    "sensitive": true,
+    "why": "The document is explicitly labeled as an invoice and contains bank account details.",
+    "model": "gemini-3.1-flash-lite"
+   }
+  },
+  {
+   "step": "extractor",
+   "ms": 1866,
+   "value": {
+    "title": "INVOICE",
+    "issuer": "CAIRO PRINT HOUSE",
+    "recipient": "Ahmed Ali",
+    "identifiers": [
+     {
+      "label": "Invoice Number",
+      "value": "INV-2026-1188"
+     },
+     {
+      "label": "Tax ID",
+      "value": "214-889-003"
+     }
+    ],
+    "dates": [
+     {
+      "label": "Issued",
+      "value": "2026-12-09"
+     },
+     {
+      "label": "Due",
+      "value": "2026-12-02"
+     }
+    ],
+    "parties": [
+     {
+      "name": "CAIRO PRINT HOUSE",
+      "role": "issuer"
+     },
+     {
+      "name": "Ahmed Ali",
+      "role": "recipient"
+     }
+    ],
+    "line_items": [
+     {
+      "description": "A3 colour posters",
+      "quantity": "50",
+      "unit_price": "6.00",
+      "amount": "300.00"
+     },
+     {
+      "description": "Vinyl banner 2x1m",
+      "quantity": "4",
+      "unit_price": "145.00",
+      "amount": "580.00"
+     },
+     {
+      "description": "Design revision (2 hours)",
+      "quantity": "2",
+      "unit_price": "120.00",
+      "amount": "240.00"
+     }
+    ],
+    "amounts": {
+     "currency": "",
+     "subtotal": "1090.00",
+     "tax_rate": "14%",
+     "tax": "152.60",
+     "total": "1242.60"
+    },
+    "key_facts": [
+     {
+      "label": "Invoice Number",
+      "value": "INV-2026-1188",
+      "source_quote": "INVOICE INV-2026-1188"
+     },
+     {
+      "label": "Total Amount",
+      "value": "1242.60",
+      "source_quote": "TOTAL 1242.60"
+     },
+     {
+      "label": "Payment Terms",
+      "value": "net 14 days",
+      "source_quote": "Terms: net 14 days"
+     },
+     {
+      "label": "Late Fee",
+      "value": "2% monthly",
+      "source_quote": "Late fee 2% monthly after due date."
+     }
+    ],
+    "obligations": [
+     "Please transfer to: CIB | IBAN EG380019000500000000263180012",
+     "Late fee 2% monthly after due date."
+    ],
+    "extraction_notes": "",
+    "model": "gemini-3.1-flash-lite"
+   }
+  },
+  {
+   "step": "verifier",
+   "ms": 2524,
+   "value": {
+    "checks": [
+     {
+      "id": "subtotal-sum",
+      "question": "Do the line items sum to the subtotal?",
+      "status": "fail",
+      "detail": "Line items sum to 1120.00, but subtotal is stated as 1090.00."
+     },
+     {
+      "id": "tax-calculation",
+      "question": "Does the tax rate applied to the subtotal equal the stated tax?",
+      "status": "pass",
+      "detail": "1090.00 * 0.14 = 152.60."
+     },
+     {
+      "id": "total-calculation",
+      "question": "Does subtotal plus tax equal the total?",
+      "status": "pass",
+      "detail": "1090.00 + 152.60 = 1242.60."
+     },
+     {
+      "id": "date-logic",
+      "question": "Is the due date after the issue date?",
+      "status": "fail",
+      "detail": "Due date (2026-12-02) is before issue date (2026-12-09)."
+     },
+     {
+      "id": "iban-validation",
+      "question": "Does the IBAN pass the checksum?",
+      "status": "fail",
+      "detail": "The IBAN EG380019000500000000263180012 failed the checksum validation."
+     }
+    ],
+    "notes": "The document contains internal inconsistencies: the line items do not sum to the stated subtotal, the due date precedes the issue date, and the provided IBAN is invalid.",
+    "tool_calls": [
+     {
+      "tool": "calc",
+      "input": {
+       "expression": "300.00+580.00+240.00"
+      },
+      "result": {
+       "ok": true,
+       "result": 1120
+      },
+      "at": 3342
+     },
+     {
+      "tool": "calc",
+      "input": {
+       "expression": "1090.00*0.14"
+      },
+      "result": {
+       "ok": true,
+       "result": 152.6
+      },
+      "at": 3342
+     },
+     {
+      "tool": "calc",
+      "input": {
+       "expression": "1090.00+152.60"
+      },
+      "result": {
+       "ok": true,
+       "result": 1242.6
+      },
+      "at": 3343
+     },
+     {
+      "tool": "days_between",
+      "input": {
+       "earlier": "2026-12-09",
+       "later": "2026-12-02"
+      },
+      "result": {
+       "ok": true,
+       "result": -7
+      },
+      "at": 3343
+     },
+     {
+      "tool": "check_iban",
+      "input": {
+       "iban": "EG380019000500000000263180012"
+      },
+      "result": {
+       "ok": true,
+       "result": {
+        "valid": false,
+        "checksum": 77,
+        "country": "EG",
+        "length": 29
+       }
+      },
+      "at": 3343
+     }
+    ]
+   }
+  },
+  {
+   "step": "analyst",
+   "ms": 1503,
+   "value": {
+    "verdict": "reject",
+    "headline": "This invoice contains multiple critical errors and should not be processed.",
+    "summary": "This invoice from Cairo Print House contains significant mathematical and logical inconsistencies. The line items do not match the subtotal, the due date is set before the issue date, and the provided bank account IBAN is invalid. These errors suggest the document is either fraudulent or contains severe clerical mistakes.",
+    "findings": [
+     {
+      "severity": "high",
+      "title": "Mathematical Inconsistency",
+      "detail": "The line items sum to 1120.00, but the invoice lists a subtotal of 1090.00.",
+      "evidence": "300.00 + 580.00 + 240.00 = 1120.00"
+     },
+     {
+      "severity": "high",
+      "title": "Invalid Bank Details",
+      "detail": "The provided IBAN failed the standard checksum validation.",
+      "evidence": "IBAN EG380019000500000000263180012"
+     },
+     {
+      "severity": "medium",
+      "title": "Logical Date Error",
+      "detail": "The due date (2026-12-02) occurs before the issue date (2026-12-09).",
+      "evidence": "Issue: 2026-12-09, Due: 2026-12-02"
+     }
+    ],
+    "next_actions": [
+     "Contact the issuer to request a corrected invoice.",
+     "Do not initiate any payment to the provided IBAN."
+    ],
+    "not_verified": [
+     "The authenticity of the issuer 'Cairo Print House'.",
+     "Whether the services listed were actually performed."
+    ],
+    "model": "gemini-3.1-flash-lite"
+   }
+  }
+ ],
+ "usage": {
+  "calls": 5,
+  "promptTokens": 7050,
+  "outputTokens": 1925,
+  "models": [
+   "gemini-3.1-flash-lite"
+  ],
+  "ms": 6703
+ },
+ "route": {
+  "doc_type": "invoice",
+  "confidence": 1,
+  "language": "en",
+  "pages_estimate": 1,
+  "sensitive": true,
+  "why": "The document is explicitly labeled as an invoice and contains bank account details.",
+  "model": "gemini-3.1-flash-lite"
+ },
+ "extraction": {
+  "title": "INVOICE",
+  "issuer": "CAIRO PRINT HOUSE",
+  "recipient": "Ahmed Ali",
+  "identifiers": [
+   {
+    "label": "Invoice Number",
+    "value": "INV-2026-1188"
+   },
+   {
+    "label": "Tax ID",
+    "value": "214-889-003"
+   }
+  ],
+  "dates": [
+   {
+    "label": "Issued",
+    "value": "2026-12-09"
+   },
+   {
+    "label": "Due",
+    "value": "2026-12-02"
+   }
+  ],
+  "parties": [
+   {
+    "name": "CAIRO PRINT HOUSE",
+    "role": "issuer"
+   },
+   {
+    "name": "Ahmed Ali",
+    "role": "recipient"
+   }
+  ],
+  "line_items": [
+   {
+    "description": "A3 colour posters",
+    "quantity": "50",
+    "unit_price": "6.00",
+    "amount": "300.00"
+   },
+   {
+    "description": "Vinyl banner 2x1m",
+    "quantity": "4",
+    "unit_price": "145.00",
+    "amount": "580.00"
+   },
+   {
+    "description": "Design revision (2 hours)",
+    "quantity": "2",
+    "unit_price": "120.00",
+    "amount": "240.00"
+   }
+  ],
+  "amounts": {
+   "currency": "",
+   "subtotal": "1090.00",
+   "tax_rate": "14%",
+   "tax": "152.60",
+   "total": "1242.60"
+  },
+  "key_facts": [
+   {
+    "label": "Invoice Number",
+    "value": "INV-2026-1188",
+    "source_quote": "INVOICE INV-2026-1188"
+   },
+   {
+    "label": "Total Amount",
+    "value": "1242.60",
+    "source_quote": "TOTAL 1242.60"
+   },
+   {
+    "label": "Payment Terms",
+    "value": "net 14 days",
+    "source_quote": "Terms: net 14 days"
+   },
+   {
+    "label": "Late Fee",
+    "value": "2% monthly",
+    "source_quote": "Late fee 2% monthly after due date."
+   }
+  ],
+  "obligations": [
+   "Please transfer to: CIB | IBAN EG380019000500000000263180012",
+   "Late fee 2% monthly after due date."
+  ],
+  "extraction_notes": "",
+  "model": "gemini-3.1-flash-lite"
+ },
+ "verification": {
+  "checks": [
+   {
+    "id": "subtotal-sum",
+    "question": "Do the line items sum to the subtotal?",
+    "status": "fail",
+    "detail": "Line items sum to 1120.00, but subtotal is stated as 1090.00."
+   },
+   {
+    "id": "tax-calculation",
+    "question": "Does the tax rate applied to the subtotal equal the stated tax?",
+    "status": "pass",
+    "detail": "1090.00 * 0.14 = 152.60."
+   },
+   {
+    "id": "total-calculation",
+    "question": "Does subtotal plus tax equal the total?",
+    "status": "pass",
+    "detail": "1090.00 + 152.60 = 1242.60."
+   },
+   {
+    "id": "date-logic",
+    "question": "Is the due date after the issue date?",
+    "status": "fail",
+    "detail": "Due date (2026-12-02) is before issue date (2026-12-09)."
+   },
+   {
+    "id": "iban-validation",
+    "question": "Does the IBAN pass the checksum?",
+    "status": "fail",
+    "detail": "The IBAN EG380019000500000000263180012 failed the checksum validation."
+   }
+  ],
+  "notes": "The document contains internal inconsistencies: the line items do not sum to the stated subtotal, the due date precedes the issue date, and the provided IBAN is invalid.",
+  "tool_calls": [
+   {
+    "tool": "calc",
+    "input": {
+     "expression": "300.00+580.00+240.00"
+    },
+    "result": {
+     "ok": true,
+     "result": 1120
+    },
+    "at": 3342
+   },
+   {
+    "tool": "calc",
+    "input": {
+     "expression": "1090.00*0.14"
+    },
+    "result": {
+     "ok": true,
+     "result": 152.6
+    },
+    "at": 3342
+   },
+   {
+    "tool": "calc",
+    "input": {
+     "expression": "1090.00+152.60"
+    },
+    "result": {
+     "ok": true,
+     "result": 1242.6
+    },
+    "at": 3343
+   },
+   {
+    "tool": "days_between",
+    "input": {
+     "earlier": "2026-12-09",
+     "later": "2026-12-02"
+    },
+    "result": {
+     "ok": true,
+     "result": -7
+    },
+    "at": 3343
+   },
+   {
+    "tool": "check_iban",
+    "input": {
+     "iban": "EG380019000500000000263180012"
+    },
+    "result": {
+     "ok": true,
+     "result": {
+      "valid": false,
+      "checksum": 77,
+      "country": "EG",
+      "length": 29
+     }
+    },
+    "at": 3343
+   }
+  ]
+ },
+ "analysis": {
+  "verdict": "reject",
+  "headline": "This invoice contains multiple critical errors and should not be processed.",
+  "summary": "This invoice from Cairo Print House contains significant mathematical and logical inconsistencies. The line items do not match the subtotal, the due date is set before the issue date, and the provided bank account IBAN is invalid. These errors suggest the document is either fraudulent or contains severe clerical mistakes.",
+  "findings": [
+   {
+    "severity": "high",
+    "title": "Mathematical Inconsistency",
+    "detail": "The line items sum to 1120.00, but the invoice lists a subtotal of 1090.00.",
+    "evidence": "300.00 + 580.00 + 240.00 = 1120.00"
+   },
+   {
+    "severity": "high",
+    "title": "Invalid Bank Details",
+    "detail": "The provided IBAN failed the standard checksum validation.",
+    "evidence": "IBAN EG380019000500000000263180012"
+   },
+   {
+    "severity": "medium",
+    "title": "Logical Date Error",
+    "detail": "The due date (2026-12-02) occurs before the issue date (2026-12-09).",
+    "evidence": "Issue: 2026-12-09, Due: 2026-12-02"
+   }
+  ],
+  "next_actions": [
+   "Contact the issuer to request a corrected invoice.",
+   "Do not initiate any payment to the provided IBAN."
+  ],
+  "not_verified": [
+   "The authenticity of the issuer 'Cairo Print House'.",
+   "Whether the services listed were actually performed."
+  ],
+  "model": "gemini-3.1-flash-lite"
+ }
+}
