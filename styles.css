@@ -243,3 +243,4 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 [dir="rtl"] .fact { line-height: 1.7; }
 [dir="rtl"] .step .desc { line-height: 1.6; }
 [dir="rtl"] .droptitle, [dir="rtl"] .dropsub { letter-spacing: 0; }
+.foot span { display: block; max-width: 100%; overflow-wrap: anywhere; }
