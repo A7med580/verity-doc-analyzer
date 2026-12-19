@@ -66,6 +66,14 @@ The verifier is told, in its system instruction, that it **must** use these tool
 
 ---
 
+## 3b. Bilingual support (Arabic / English)
+
+- One switch in the header flips three things together: the interface strings, the document direction (`dir="rtl"`, mirrored borders, Arabic font stack, wider line height), and **the language of the analysis output**.
+- The language rule is appended to all four agent system prompts: write every human-readable string in the chosen language, but keep field values, numbers, names, dates and quotes exactly as they appear in the document. That split is what keeps a translated report honest.
+- Documents are not pre-parsed, so an Arabic invoice and an English invoice take the same path; the model reads the page either way.
+- Verified live: with Arabic on, a real invoice returned its verdict, headline, findings and check questions in Arabic with the amounts and IBAN preserved verbatim.
+- `?lang=ar` also opens the page in Arabic, for a link-first demo.
+
 ## 4. Model choice
 
 | | |
