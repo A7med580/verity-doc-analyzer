@@ -295,13 +295,16 @@ Return JSON only:
 
 /* ---------- pipeline ---------- */
 
-export async function analyzeDocument({ file, apiKey, onEvent = () => {} }) {
+export async function analyzeDocument({ file, apiKey, lang = 'en', onEvent = () => {} }) {
   if (!apiKey) throw new Error('No API key set.');
   if (!file) throw new Error('No document selected.');
   if (file.size > MAX_UPLOAD_BYTES) {
     throw new Error(`That file is ${(file.size / 1048576).toFixed(1)} MB. The limit is 12 MB because the document is sent inline to Gemini.`);
   }
 
+  const LANG_RULE = lang === 'ar'
+    ? '\n\nLANGUAGE: write every human-readable string (why, question, detail, notes, headline, summary, findings, next_actions, not_verified) in Modern Standard Arabic. Keep field values, numbers, names, dates and quotes exactly as they appear in the document.'
+    : '';
   const startedAt = Date.now();
   const stats = { calls: 0, promptTokens: 0, outputTokens: 0, models: new Set() };
   const runLog = { file: { name: file.name, size: file.size, type: file.type || guessMime(file.name) }, steps: [] };
@@ -338,7 +341,7 @@ export async function analyzeDocument({ file, apiKey, onEvent = () => {} }) {
   /* 2. router */
   const route = await timed('router', async () => {
     const res = await generateWithFallback(
-      { apiKey, system: SYSTEM_ROUTER, json: true, contents: [{ role: 'user', parts: [docPart] }] },
+      { apiKey, system: SYSTEM_ROUTER + LANG_RULE, json: true, contents: [{ role: 'user', parts: [docPart] }] },
       stats, attemptNote
     );
     return { ...parseJsonLoose(res.text), model: res.model };
@@ -348,7 +351,7 @@ export async function analyzeDocument({ file, apiKey, onEvent = () => {} }) {
   const extraction = await timed('extractor', async () => {
     const res = await generateWithFallback(
       {
-        apiKey, system: SYSTEM_EXTRACTOR, json: true,
+        apiKey, system: SYSTEM_EXTRACTOR + LANG_RULE, json: true,
         contents: [{
           role: 'user',
           parts: [
@@ -375,7 +378,7 @@ export async function analyzeDocument({ file, apiKey, onEvent = () => {} }) {
     let finalText = '';
     for (let round = 0; round < 6; round++) {
       const res = await generateWithFallback(
-        { apiKey, system: SYSTEM_VERIFIER, contents, tools: TOOL_DECLARATIONS },
+        { apiKey, system: SYSTEM_VERIFIER + LANG_RULE, contents, tools: TOOL_DECLARATIONS },
         stats, attemptNote
       );
       if (!res.calls.length) { finalText = res.text; break; }
@@ -409,7 +412,7 @@ export async function analyzeDocument({ file, apiKey, onEvent = () => {} }) {
   const analysis = await timed('analyst', async () => {
     const res = await generateWithFallback(
       {
-        apiKey, system: SYSTEM_ANALYST, json: true,
+        apiKey, system: SYSTEM_ANALYST + LANG_RULE, json: true,
         contents: [{
           role: 'user',
           parts: [{
