@@ -53,7 +53,8 @@ The judge's question is "where is the agent, or is this a wrapper?" Answer with 
 4. **(30s) Point at the tool lines as they appear.** "`calc` says the line items sum to 1120. The invoice says 1090. `days_between` says the due date is seven days *before* the issue date. `check_iban` says the bank account fails its checksum."
 5. **(15s) Read the verdict.** "DO NOT PROCESS. Three high findings, each with the evidence quote."
 6. **(15s) Prove it is not a doom machine.** Tap "Clean invoice". All checks pass, verdict CLEAR. "It does not cry wolf."
-7. **(15s) Close.** "Four agents, three tools, six seconds, free tier. The code is public."
+7. **(15s) Flip it to Arabic.** Tap the language button. "Same document, same checks, Arabic verdict, right-to-left layout." This lands well with a local workshop.
+8. **(10s) Close.** "Four agents, three tools, six seconds, free tier. The code is public."
 
 **If something breaks live**
 - Wifi dies → the samples are bundled in the page, so it still runs if the network is there for the API. If the API is down, say so and show the saved report: open the link, and the repo's `samples/example-run.json` renders the same result.
