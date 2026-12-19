@@ -275,5 +275,6 @@ function download(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+window.verityRender = renderReport; // used by the demo/tests to re-render a saved run
 syncRun();
 console.log('Verity ready · model chain:', MODEL_CHAIN.join(' → '));
