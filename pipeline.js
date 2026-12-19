@@ -189,7 +189,7 @@ async function generate({ apiKey, model, system, contents, tools, json, timeoutM
     const parts = (cand && cand.content && cand.content.parts) || [];
     const text = parts.filter((p) => typeof p.text === 'string').map((p) => p.text).join('');
     const calls = parts.filter((p) => p.functionCall).map((p) => p.functionCall);
-    return { text, calls, usage: data.usageMetadata || {}, finish: cand && cand.finishReason, model };
+    return { text, calls, parts, usage: data.usageMetadata || {}, finish: cand && cand.finishReason, model };
   } finally {
     clearTimeout(timer);
   }
@@ -379,8 +379,9 @@ export async function analyzeDocument({ file, apiKey, onEvent = () => {} }) {
         stats, attemptNote
       );
       if (!res.calls.length) { finalText = res.text; break; }
-      const modelParts = res.calls.map((c) => ({ functionCall: c }));
-      contents.push({ role: 'model', parts: modelParts });
+      // Echo the model's own parts back verbatim: Gemini 3 attaches thought_signature
+      // to functionCall parts and rejects the next turn without it.
+      contents.push({ role: 'model', parts: res.parts });
       const responseParts = [];
       for (const call of res.calls) {
         const result = runTool(call.name, call.args || {});
