@@ -200,3 +200,46 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   .fact { grid-template-columns: 45% 55%; }
   .paper { padding: 26px 30px; }
 }
+
+/* ---------- header actions ---------- */
+.hdr-actions { display: flex; align-items: center; gap: 6px; }
+.hdr-actions .ghost { border-color: transparent; }
+.hdr-actions .ghost:hover { border-color: var(--line); }
+
+/* ---------- polish ---------- */
+.hero h1 { max-width: 20ch; }
+.sub { max-width: 58ch; }
+.panel { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03); }
+.chip { transition: color 0.15s, border-color 0.15s, background 0.15s; }
+.chip.ghost { border-style: dashed; color: var(--amber); border-color: rgba(240, 180, 41, 0.4); }
+.chip.ghost:hover { background: rgba(240, 180, 41, 0.08); }
+.run { letter-spacing: 0.01em; transition: filter 0.15s, transform 0.06s; }
+.run:active:not(:disabled) { transform: translateY(1px); }
+.checks .cd { color: #5b6572; }
+.verdict .headline { max-width: 46ch; }
+.foot { line-height: 1.6; overflow-wrap: anywhere; }
+
+/* ---------- right-to-left ---------- */
+[dir="rtl"] body,
+[dir="rtl"] input,
+[dir="rtl"] button { font-family: "SF Arabic", "Geeza Pro", "Segoe UI", Tahoma, Arial, sans-serif; }
+[dir="rtl"] .hero h1,
+[dir="rtl"] .verdict .headline { font-family: inherit; font-weight: 600; letter-spacing: 0; line-height: 1.45; }
+[dir="rtl"] .tag,
+[dir="rtl"] .samples-label,
+[dir="rtl"] .keypanel label,
+[dir="rtl"] .paper h2,
+[dir="rtl"] .vlabel { letter-spacing: 0; }
+[dir="rtl"] .meta { text-align: left; }
+[dir="rtl"] .finding { border-left: 0; border-right: 3px solid #d9d1bf; padding: 2px 12px 2px 0; }
+[dir="rtl"] .finding[data-s="high"] { border-color: #c8483c; }
+[dir="rtl"] .finding[data-s="medium"] { border-color: #d08a1c; }
+[dir="rtl"] .finding[data-s="low"] { border-color: #5b7fa6; }
+[dir="rtl"] .finding[data-s="info"] { border-color: #9aa6b2; }
+[dir="rtl"] .actions,
+[dir="rtl"] .notv { padding-left: 0; padding-right: 18px; }
+[dir="rtl"] .paper p,
+[dir="rtl"] .checks td,
+[dir="rtl"] .fact { line-height: 1.7; }
+[dir="rtl"] .step .desc { line-height: 1.6; }
+[dir="rtl"] .droptitle, [dir="rtl"] .dropsub { letter-spacing: 0; }
