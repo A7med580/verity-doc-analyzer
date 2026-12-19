@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -14,37 +14,40 @@
   <div class="brand">
     <span class="mark" aria-hidden="true"></span>
     <span class="name">Verity</span>
-    <span class="tag">document intelligence</span>
+    <span class="tag" id="brandTag">document intelligence</span>
   </div>
-  <button id="keyToggle" class="ghost" type="button">API key</button>
+  <div class="hdr-actions">
+    <button id="langBtn" class="ghost" type="button">العربية</button>
+    <button id="keyToggle" class="ghost" type="button">API key</button>
+  </div>
 </header>
 
 <main>
   <section class="hero">
-    <h1>Four agents read your document, then check its numbers.</h1>
-    <p class="sub">Upload an invoice, receipt or contract. A router classifies it, an extractor pulls the fields, a verifier runs the arithmetic and the IBAN checksum with real tools, and an analyst tells you whether to trust it. The whole trace is on screen.</p>
+    <h1 id="heroH1">Four agents read your document, then check its numbers.</h1>
+    <p class="sub" id="heroSub">Upload an invoice, receipt or contract. A router classifies it, an extractor pulls the fields, a verifier runs the arithmetic and the IBAN checksum with real tools, and an analyst tells you whether to trust it. The whole trace is on screen.</p>
   </section>
 
   <section id="keyPanel" class="panel keypanel" hidden>
-    <label for="apiKey">Gemini API key</label>
+    <label for="apiKey" id="keyLabel">Gemini API key</label>
     <div class="keyrow">
       <input id="apiKey" type="password" placeholder="AIza..." autocomplete="off" spellcheck="false" />
       <button id="keySave" type="button" class="solid">Save</button>
     </div>
-    <p class="hint">Stays in this browser (localStorage) and is sent only to Google's Gemini API. Get a free key at aistudio.google.com/apikey. Nothing about your document leaves the browser except the document itself, sent to Gemini for analysis.</p>
+    <p class="hint" id="keyHint">Stays in this browser and is sent only to Google's Gemini API.</p>
   </section>
 
   <section class="panel input">
     <div id="drop" class="drop" tabindex="0" role="button" aria-label="Choose a document">
       <input id="file" type="file" accept="application/pdf,image/*,.txt,.md,.csv" hidden />
-      <p class="droptitle">Drop a PDF, a photo of a document, or plain text</p>
-      <p class="dropsub">or tap to choose a file · up to 12 MB</p>
+      <p class="droptitle" id="dropTitle">Drop a PDF, a photo of a document, or plain text</p>
+      <p class="dropsub" id="dropSub">or tap to choose a file · up to 12 MB</p>
     </div>
     <div class="samples">
-      <span class="samples-label">No document handy?</span>
-      <button class="chip" type="button" data-sample="invoice-bad.pdf">Invoice with an error</button>
-      <button class="chip" type="button" data-sample="invoice.pdf">Clean invoice</button>
-      <button class="chip" type="button" data-sample="receipt.txt">Receipt (text)</button>
+      <span class="samples-label" id="samplesLabel">No document handy?</span>
+      <button class="chip" type="button" data-sample="invoice-bad.pdf" id="sBad">Invoice with an error</button>
+      <button class="chip" type="button" data-sample="invoice.pdf" id="sClean">Clean invoice</button>
+      <button class="chip" type="button" data-sample="receipt.txt" id="sReceipt">Receipt (text)</button>
       <button class="chip ghost" type="button" id="showExample">See a finished report →</button>
     </div>
     <div id="fileInfo" class="fileinfo" hidden>
@@ -62,9 +65,7 @@
 
   <section id="error" class="panel err" hidden></section>
 
-  <footer class="foot">
-    <span>Built for the agentic AI workshop · Gemini free tier · no server of ours sees your file</span>
-  </footer>
+  <footer class="foot"><span id="foot">Built for the agentic AI workshop · Gemini free tier · no server of ours sees your file</span></footer>
 </main>
 
 <script type="module" src="app.js"></script>
