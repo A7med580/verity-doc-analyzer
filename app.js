@@ -256,9 +256,25 @@ function renderReport(result) {
     </div>`;
   $('report').hidden = false;
 
-  $('dlMd').addEventListener('click', () => download(`verity-${slug(currentFile.name)}.md`, toMarkdown(result), 'text/markdown'));
-  $('dlJson').addEventListener('click', () => download(`verity-${slug(currentFile.name)}-trace.json`, JSON.stringify(result.runLog, null, 2), 'application/json'));
+  $('dlMd').addEventListener('click', () => download(`verity-${slug((currentFile && currentFile.name) || 'document')}.md`, toMarkdown(result), 'text/markdown'));
+  $('dlJson').addEventListener('click', () => download(`verity-${slug((currentFile && currentFile.name) || 'document')}-trace.json`, JSON.stringify(result.runLog, null, 2), 'application/json'));
   $('report').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+$('showExample').addEventListener('click', async () => {
+  try {
+    const res = await fetch('samples/example-run.json');
+    if (!res.ok) throw new Error('example run not found');
+    const run = await res.json();
+    $('error').hidden = true;
+    $('pipeline').hidden = true;
+    verityRenderFromSaved(run);
+  } catch (e) { showError('Could not load the saved report: ' + e.message); }
+});
+
+function verityRenderFromSaved(run) {
+  lastResult = run;
+  renderReport(run);
 }
 
 function slug(s) { return String(s).replace(/\.[^.]+$/, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase(); }
