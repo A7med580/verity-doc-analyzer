@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Verity — four agents read your document</title>
+<meta name="description" content="Upload a document. Four agents read it, check its numbers with real tools, and tell you whether to trust it." />
+<meta name="theme-color" content="#0b0f14" />
+<link rel="stylesheet" href="styles.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M8 10h16M8 16h11M8 22h7' stroke='%23f0b429' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+</head>
+<body>
+<header class="bar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"></span>
+    <span class="name">Verity</span>
+    <span class="tag">document intelligence</span>
+  </div>
+  <button id="keyToggle" class="ghost" type="button">API key</button>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Four agents read your document, then check its numbers.</h1>
+    <p class="sub">Upload an invoice, receipt or contract. A router classifies it, an extractor pulls the fields, a verifier runs the arithmetic and the IBAN checksum with real tools, and an analyst tells you whether to trust it. The whole trace is on screen.</p>
+  </section>
+
+  <section id="keyPanel" class="panel keypanel" hidden>
+    <label for="apiKey">Gemini API key</label>
+    <div class="keyrow">
+      <input id="apiKey" type="password" placeholder="AIza..." autocomplete="off" spellcheck="false" />
+      <button id="keySave" type="button" class="solid">Save</button>
+    </div>
+    <p class="hint">Stays in this browser (localStorage) and is sent only to Google's Gemini API. Get a free key at aistudio.google.com/apikey. Nothing about your document leaves the browser except the document itself, sent to Gemini for analysis.</p>
+  </section>
+
+  <section class="panel input">
+    <div id="drop" class="drop" tabindex="0" role="button" aria-label="Choose a document">
+      <input id="file" type="file" accept="application/pdf,image/*,.txt,.md,.csv" hidden />
+      <p class="droptitle">Drop a PDF, a photo of a document, or plain text</p>
+      <p class="dropsub">or tap to choose a file · up to 12 MB</p>
+    </div>
+    <div class="samples">
+      <span class="samples-label">No document handy?</span>
+      <button class="chip" type="button" data-sample="invoice-bad.pdf">Invoice with an error</button>
+      <button class="chip" type="button" data-sample="invoice.pdf">Clean invoice</button>
+      <button class="chip" type="button" data-sample="receipt.txt">Receipt (text)</button>
+    </div>
+    <div id="fileInfo" class="fileinfo" hidden>
+      <span id="fileName"></span>
+      <button id="clearFile" class="ghost small" type="button">Change</button>
+    </div>
+    <button id="run" class="solid run" type="button" disabled>Analyze document</button>
+  </section>
+
+  <section id="pipeline" class="pipeline" hidden>
+    <div class="steps" id="steps"></div>
+  </section>
+
+  <section id="report" class="report" hidden></section>
+
+  <section id="error" class="panel err" hidden></section>
+
+  <footer class="foot">
+    <span>Built for the agentic AI workshop · Gemini free tier · no server of ours sees your file</span>
+  </footer>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
